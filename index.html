@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ArrcForce AI - White & Blue Theme</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js Library -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            200: '#bfdbfe',
+                            300: '#93c5fd',
+                            400: '#60a5fa',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#1e3a8a'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Base styles */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e6f0fa 100%);
+            min-height: 100vh;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            color: #1e293b;
+        }
+
+        /* Cards & Containers */
+        .modern-card {
+            background: white;
+            border-radius: 1rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02), 0 1px 3px rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(59, 130, 246, 0.1);
+            transition: all 0.2s ease;
+        }
+        .modern-card:hover {
+            box-shadow: 0 20px 25px -5px rgba(59, 130, 246, 0.1), 0 8px 10px -6px rgba(59, 130, 246, 0.1);
+            border-color: rgba(59, 130, 246, 0.2);
+        }
+
+        /* Navigation */
+        .nav-bar {
+            background: white;
+            border-bottom: 1px solid #e2e8f0;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.02);
+        }
+        .sidebar {
+            background: white;
+            border-right: 1px solid #e2e8f0;
+            box-shadow: 2px 0 5px -2px rgba(0, 0, 0, 0.02);
+        }
+
+        /* Buttons */
+        .btn-primary {
+            background: #3b82f6;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            border: 1px solid #2563eb;
+        }
+        .btn-primary:hover {
+            background: #2563eb;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 6px -1px rgba(59, 130, 246, 0.2);
+        }
+        .btn-secondary {
+            background: white;
+            color: #3b82f6;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            border: 1px solid #bfdbfe;
+            transition: all 0.2s;
+        }
+        .btn-secondary:hover {
+            background: #eff6ff;
+            border-color: #3b82f6;
+        }
+
+        /* Inputs */
+        .modern-input {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.5rem;
+            padding: 0.5rem 0.75rem;
+            color: #1e293b;
+            width: 100%;
+            transition: all 0.2s;
+        }
+        .modern-input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        .modern-input::placeholder { color: #94a3b8; }
+
+        /* Status indicators */
+        .status-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+        .status-active { background-color: #10b981; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2); }
+        .status-paused { background-color: #f59e0b; box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2); }
+        .status-draft { background-color: #64748b; box-shadow: 0 0 0 3px rgba(100, 116, 139, 0.2); }
+
+        /* Badges */
+        .badge-success { background: #dcfce7; color: #166534; padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; }
+        .badge-warning { background: #fef3c7; color: #92400e; padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; }
+        .badge-info { background: #dbeafe; color: #1e40af; padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; }
+        .badge-error { background: #fee2e2; color: #991b1b; padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; }
+
+        /* Progress bars */
+        .progress-bg { background: #e2e8f0; border-radius: 9999px; height: 0.5rem; overflow: hidden; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, #3b82f6, #60a5fa); border-radius: 9999px; transition: width 0.3s; }
+
+        /* Tables */
+        .modern-table { width: 100%; border-collapse: collapse; }
+        .modern-table th { text-align: left; padding: 0.75rem 1rem; color: #64748b; font-weight: 500; font-size: 0.875rem; border-bottom: 1px solid #e2e8f0; }
+        .modern-table td { padding: 0.75rem 1rem; border-bottom: 1px solid #f1f5f9; }
+        .modern-table tr:hover { background: #f8fafc; }
+
+        /* Robot Logo - updated for white/blue */
+        .robot-logo {
+            width: 40px; height: 40px;
+            background: linear-gradient(135deg, #3b82f6, #60a5fa);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 4px 10px rgba(59, 130, 246, 0.2);
+        }
+        .robot-head { width: 22px; height: 22px; background: white; border-radius: 6px; position: relative; }
+        .robot-eye { position: absolute; width: 5px; height: 5px; background: #3b82f6; border-radius: 50%; top: 5px; }
+        .robot-eye-left { left: 4px; }
+        .robot-eye-right { right: 4px; }
+        .robot-mouth { position: absolute; width: 12px; height: 3px; background: #3b82f6; border-radius: 2px; bottom: 4px; left: 50%; transform: translateX(-50%); }
+
+        .profile-logo {
+            width: 44px; height: 44px;
+            background: linear-gradient(135deg, #3b82f6, #60a5fa);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700; color: white; font-size: 18px;
+            box-shadow: 0 4px 10px rgba(59, 130, 246, 0.2);
+        }
+
+        /* Page transitions */
+        .page-transition { animation: fadeIn 0.3s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .hidden-page { display: none; }
+        .active-page { display: block; }
+
+        /* Sidebar links */
+        .sidebar-link { display: flex; align-items: center; padding: 0.75rem 1rem; border-radius: 0.5rem; color: #475569; transition: all 0.2s; }
+        .sidebar-link i { width: 1.5rem; color: #64748b; }
+        .sidebar-link:hover { background: #f1f5f9; color: #1e293b; }
+        .sidebar-link.active { background: #eff6ff; color: #2563eb; }
+        .sidebar-link.active i { color: #3b82f6; }
+
+        /* Responsive */
+        @media (max-width: 768px) { .main-content { padding-bottom: 80px; } }
+    </style>
+</head>
+<body class="font-sans antialiased">
+
+    <!-- LOGIN PAGE -->
+    <div id="login-page" class="min-h-screen flex items-center justify-center p-4 page-transition">
+        <div class="w-full max-w-md">
+            <div class="modern-card p-8">
+                <div class="flex flex-col items-center mb-8">
+                    <div class="robot-logo mb-4"><div class="robot-head"><div class="robot-eye robot-eye-left"></div><div class="robot-eye robot-eye-right"></div><div class="robot-mouth"></div></div></div>
+                    <h1 class="text-2xl font-bold text-gray-900">ArrcForce AI</h1>
+                    <p class="text-gray-500 mt-2">White & Blue Edition</p>
+                </div>
+                <form id="loginForm" class="space-y-6">
+                    <div><label class="block text-sm font-medium text-gray-700 mb-2">Email</label><input type="email" id="email" required class="modern-input" placeholder="admin@example.com"></div>
+                    <div><label class="block text-sm font-medium text-gray-700 mb-2">Password</label><input type="password" id="password" required class="modern-input" placeholder="••••••••"></div>
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center"><input type="checkbox" id="remember" class="rounded border-gray-300 text-primary-600"><label for="remember" class="ml-2 text-sm text-gray-600">Remember</label></div>
+                        <a href="#" class="text-sm text-primary-600 hover:text-primary-700">Forgot?</a>
+                    </div>
+                    <button type="submit" class="w-full btn-primary">Sign In</button>
+                    <div class="text-center"><p class="text-sm text-gray-500">Demo: admin@example.com / password123</p></div>
+                </form>
+                <div class="mt-6 pt-6 border-t border-gray-200"><p class="text-center text-gray-500 text-sm">Don't have an account? <a href="#" class="text-primary-600 font-medium">Contact Sales</a></p></div>
+            </div>
+            <div class="modern-card p-6 mt-6">
+                <h3 class="font-bold text-gray-900 mb-4 text-center">Why ArrcForce AI?</h3>
+                <div class="space-y-3">
+                    <div class="flex items-center p-3 rounded-lg hover:bg-gray-50"><div class="w-8 h-8 rounded-lg bg-primary-50 flex items-center justify-center mr-3"><i class="fas fa-robot text-primary-600"></i></div><span class="text-gray-700">AI-Powered Sales Agents</span></div>
+                    <div class="flex items-center p-3 rounded-lg hover:bg-gray-50"><div class="w-8 h-8 rounded-lg bg-primary-50 flex items-center justify-center mr-3"><i class="fas fa-chart-line text-primary-600"></i></div><span class="text-gray-700">Real-time Analytics</span></div>
+                    <div class="flex items-center p-3 rounded-lg hover:bg-gray-50"><div class="w-8 h-8 rounded-lg bg-primary-50 flex items-center justify-center mr-3"><i class="fas fa-phone-alt text-primary-600"></i></div><span class="text-gray-700">Automated Calls</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APP -->
+    <div id="main-app" class="hidden">
+        <!-- Navigation -->
+        <nav class="nav-bar px-4 py-3 sticky top-0 z-10">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="robot-logo"><div class="robot-head"><div class="robot-eye robot-eye-left"></div><div class="robot-eye robot-eye-right"></div><div class="robot-mouth"></div></div></div>
+                    <span class="text-xl font-bold text-gray-900">ArrcForce AI</span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button onclick="logout()" class="hidden md:flex items-center space-x-2 btn-secondary text-sm"><i class="fas fa-sign-out-alt"></i><span>Logout</span></button>
+                    <div class="flex items-center space-x-3">
+                        <div class="relative">
+                            <div class="flex items-center space-x-2 cursor-pointer" onclick="toggleUserMenu()">
+                                <div class="profile-logo"><span>RK</span></div>
+                                <span class="hidden md:block text-gray-700">Rajesh Kumar</span>
+                                <i class="fas fa-chevron-down text-gray-400 text-xs"></i>
+                            </div>
+                            <div id="userMenu" class="absolute right-0 mt-2 w-56 modern-card hidden z-50 p-2">
+                                <div class="p-3 border-b border-gray-100"><p class="font-semibold text-gray-900">Rajesh Kumar</p><p class="text-xs text-gray-500 mt-1">admin@example.com</p></div>
+                                <div class="pt-2"><a href="#" class="flex items-center px-3 py-2 text-gray-700 hover:bg-gray-50 rounded-lg"><i class="fas fa-user mr-3 text-gray-400"></i>Profile</a><a href="#" onclick="showPage('settings')" class="flex items-center px-3 py-2 text-gray-700 hover:bg-gray-50 rounded-lg"><i class="fas fa-cog mr-3 text-gray-400"></i>Settings</a><a href="#" onclick="logout()" class="flex items-center px-3 py-2 text-red-600 hover:bg-red-50 rounded-lg"><i class="fas fa-sign-out-alt mr-3"></i>Logout</a></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="flex">
+            <!-- Sidebar -->
+            <aside class="hidden md:block w-64 sidebar min-h-screen">
+                <nav class="p-4">
+                    <div class="mb-8"><h2 class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-4 px-2">Main</h2>
+                        <ul class="space-y-1">
+                            <li><a href="#" onclick="showPage('dashboard')" class="sidebar-link"><i class="fas fa-chart-line w-5"></i><span>Dashboard</span></a></li>
+                            <li><a href="#" onclick="showPage('campaigns')" class="sidebar-link active"><i class="fas fa-bullhorn w-5"></i><span>Campaigns</span></a></li>
+                            <li><a href="#" onclick="showPage('live-calls')" class="sidebar-link"><i class="fas fa-phone-alt w-5"></i><span>Live Calls</span></a></li>
+                            <li><a href="#" onclick="showPage('analytics')" class="sidebar-link"><i class="fas fa-chart-pie w-5"></i><span>Analytics</span></a></li>
+                            <li><a href="#" onclick="showPage('payments')" class="sidebar-link"><i class="fas fa-wallet w-5"></i><span>Payments</span></a></li>
+                            <li><a href="#" onclick="showPage('settings')" class="sidebar-link"><i class="fas fa-cog w-5"></i><span>Settings</span></a></li>
+                        </ul>
+                    </div>
+                    <div><h2 class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-4 px-2">Quick Actions</h2>
+                        <ul class="space-y-2">
+                            <li><button onclick="showCampaignModal()" class="w-full flex items-center justify-center space-x-2 btn-primary"><i class="fas fa-plus"></i><span>New Campaign</span></button></li>
+                            <li><a href="#" onclick="showPage('import-leads')" class="sidebar-link"><i class="fas fa-download w-5"></i><span>Import Leads</span></a></li>
+                            <li><a href="#" onclick="showPage('templates')" class="sidebar-link"><i class="fas fa-copy w-5"></i><span>Templates</span></a></li>
+                        </ul>
+                    </div>
+                </nav>
+            </aside>
+
+            <!-- Main Content -->
+            <div class="flex-1 p-4 md:p-6 main-content">
+                <!-- DASHBOARD -->
+                <div id="dashboard-page" class="hidden-page page-transition">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
+                        <div><h1 class="text-2xl font-bold text-gray-900">Dashboard</h1><p class="text-gray-500">Welcome back, Rajesh</p></div>
+                        <div class="flex items-center space-x-3 mt-4 md:mt-0">
+                            <button onclick="logout()" class="md:hidden btn-secondary text-sm px-3 py-2"><i class="fas fa-sign-out-alt mr-1"></i>Logout</button>
+                            <div class="relative"><input type="text" placeholder="Search..." class="modern-input pl-10 pr-4 py-2 text-sm"><i class="fas fa-search absolute left-3 top-3 text-gray-400 text-sm"></i></div>
+                        </div>
+                    </div>
+
+                    <!-- Stats Cards -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                        <div class="modern-card p-5"><div class="flex justify-between"><div><p class="text-sm text-gray-500">Total Calls</p><p class="text-2xl font-bold text-gray-900 mt-1">1,248</p></div><div class="w-12 h-12 rounded-lg bg-primary-50 flex items-center justify-center"><i class="fas fa-phone text-primary-600 text-xl"></i></div></div><div class="mt-4 pt-4 border-t border-gray-100"><p class="text-xs text-gray-500"><span class="text-green-600 font-medium">↑ 12%</span> from last week</p></div></div>
+                        <div class="modern-card p-5"><div class="flex justify-between"><div><p class="text-sm text-gray-500">Revenue</p><p class="text-2xl font-bold text-gray-900 mt-1">₹2,48,750</p></div><div class="w-12 h-12 rounded-lg bg-primary-50 flex items-center justify-center"><i class="fas fa-rupee-sign text-primary-600 text-xl"></i></div></div><div class="mt-4 pt-4 border-t border-gray-100"><p class="text-xs text-gray-500"><span class="text-green-600 font-medium">↑ 24%</span> from last month</p></div></div>
+                        <div class="modern-card p-5"><div class="flex justify-between"><div><p class="text-sm text-gray-500">WhatsApp Today</p><p class="text-2xl font-bold text-gray-900 mt-1">124</p></div><div class="w-12 h-12 rounded-lg bg-primary-50 flex items-center justify-center"><i class="fab fa-whatsapp text-primary-600 text-xl"></i></div></div><div class="mt-4 pt-4 border-t border-gray-100"><p class="text-xs text-gray-500"><span class="text-green-600 font-medium">↑ 18%</span> from yesterday</p></div></div>
+                        <div class="modern-card p-5"><div class="flex justify-between"><div><p class="text-sm text-gray-500">CSAT</p><div class="flex items-center mt-1"><p class="text-2xl font-bold text-gray-900 mr-2">4.3</p><div class="flex"><i class="fas fa-star text-yellow-400 text-sm"></i><i class="fas fa-star text-yellow-400 text-sm"></i><i class="fas fa-star text-yellow-400 text-sm"></i><i class="fas fa-star text-yellow-400 text-sm"></i><i class="fas fa-star text-gray-300 text-sm"></i></div></div></div><div class="w-12 h-12 rounded-lg bg-primary-50 flex items-center justify-center"><i class="fas fa-star text-primary-600 text-xl"></i></div></div><div class="mt-4"><div class="progress-bg"><div class="progress-fill" style="width:86%"></div></div><p class="text-xs text-gray-500 mt-2">86% satisfaction</p></div></div>
+                    </div>
+
+                    <!-- AI Status -->
+                    <div class="mb-6"><div class="flex items-center justify-between mb-4"><h2 class="font-semibold text-gray-900 text-xl">AI Companions</h2><button onclick="refreshAIStatus()" class="text-sm text-primary-600 hover:text-primary-700 flex items-center"><i class="fas fa-sync-alt mr-1"></i>Refresh</button></div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="modern-card p-5"><div class="flex items-center justify-between mb-4"><div class="flex items-center"><div class="relative"><div class="w-10 h-10 rounded-full bg-primary-50 flex items-center justify-center mr-3"><i class="fas fa-robot text-primary-600"></i></div><div class="status-dot status-active absolute top-0 right-2"></div></div><div><h3 class="font-semibold text-gray-900">SalesBot v2.1</h3><p class="text-xs text-gray-500">Cold Calling</p></div></div><span class="badge-success text-xs">🟢 Idle</span></div><div class="text-sm text-gray-600"><div class="flex justify-between mb-1"><span>Last Active:</span><span class="text-gray-900">2 min ago</span></div><div class="flex justify-between"><span>Calls Today:</span><span class="text-gray-900">47</span></div></div></div>
+                        <div class="modern-card p-5"><div class="flex items-center justify-between mb-4"><div class="flex items-center"><div class="relative"><div class="w-10 h-10 rounded-full bg-primary-50 flex items-center justify-center mr-3"><i class="fas fa-robot text-primary-600"></i></div><div class="status-dot" style="background:#ef4444; position:absolute; top:0; right:2; width:8px; height:8px; border-radius:50%; box-shadow:0 0 0 3px rgba(239,68,68,0.2);"></div></div><div><h3 class="font-semibold text-gray-900">ConnectBot v1.8</h3><p class="text-xs text-gray-500">Follow-up</p></div></div><span class="badge-error text-xs">🔴 Busy</span></div><div class="text-sm text-gray-600"><div class="flex justify-between mb-1"><span>Current Call:</span><span class="text-gray-900">4:32</span></div></div></div>
+                        <div class="modern-card p-5"><div class="flex items-center justify-between mb-4"><div class="flex items-center"><div class="relative"><div class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center mr-3"><i class="fas fa-robot text-gray-500"></i></div><div class="status-dot" style="background:#94a3b8; position:absolute; top:0; right:2;"></div></div><div><h3 class="font-semibold text-gray-900">GrowthBot v3.2</h3><p class="text-xs text-gray-500">Upsell</p></div></div><span class="badge-info text-xs">⚫ Offline</span></div><div class="text-sm text-gray-600"><div class="flex justify-between"><span>Maintenance</span></div></div></div>
+                    </div></div>
+
+                    <!-- Bottom section -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="lg:col-span-2"><div class="modern-card p-6 text-center mb-6"><h3 class="text-lg font-semibold text-gray-900 mb-3">Start a New Campaign</h3><p class="text-gray-500 mb-4">Launch in under 2 minutes</p><button onclick="showCampaignModal()" class="btn-primary px-6 py-2">Create Campaign</button></div>
+                        <div class="modern-card p-6"><h3 class="font-semibold text-gray-900 mb-4">Recent Campaigns</h3><table class="modern-table"><thead><tr><th>Campaign</th><th>Leads</th><th>Calls</th><th>Status</th></tr></thead><tbody><tr><td class="font-medium">Q4 SaaS Sales</td><td>248</td><td>127</td><td><span class="badge-success">Active</span></td></tr><tr><td class="font-medium">Enterprise Upsell</td><td>156</td><td>89</td><td><span class="badge-success">Active</span></td></tr></tbody></table></div></div>
+                        <div><div class="modern-card p-6"><h3 class="font-semibold text-gray-900 mb-4">Live Calls</h3><div class="space-y-4"><div class="flex items-center p-3 bg-gray-50 rounded-lg border-l-4 border-primary-500"><div class="w-10 h-10 rounded-full bg-primary-100 flex items-center justify-center mr-3"><span class="text-primary-700 font-bold">AP</span></div><div><div class="font-medium text-gray-900">Amit Patel</div><div class="text-xs text-gray-500">TechCorp · 12:45</div></div><span class="ml-auto text-xs badge-success">Positive</span></div><div class="flex items-center p-3 bg-gray-50 rounded-lg border-l-4 border-yellow-400"><div class="w-10 h-10 rounded-full bg-yellow-100 flex items-center justify-center mr-3"><span class="text-yellow-700 font-bold">SM</span></div><div><div class="font-medium text-gray-900">Sneha Mehta</div><div class="text-xs text-gray-500">FinTech · 08:32</div></div><span class="ml-auto text-xs badge-warning">Negotiating</span></div></div></div>
+                        <div class="modern-card p-6 mt-6"><h3 class="font-semibold text-gray-900 mb-4">Performance</h3><div class="grid grid-cols-2 gap-4"><div class="text-center p-3 bg-gray-50 rounded-lg"><div class="text-xl font-bold text-gray-900">85%</div><div class="text-xs text-gray-500">Success</div></div><div class="text-center p-3 bg-gray-50 rounded-lg"><div class="text-xl font-bold text-gray-900">₹1.2L</div><div class="text-xs text-gray-500">Avg Deal</div></div></div></div></div>
+                    </div>
+                </div>
+
+                <!-- CAMPAIGNS PAGE -->
+                <div id="campaigns-page" class="active-page page-transition">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6"><div><h1 class="text-2xl font-bold text-gray-900">Campaigns</h1><p class="text-gray-500">Manage your campaigns</p></div><div class="flex items-center space-x-3 mt-4 md:mt-0"><button onclick="logout()" class="md:hidden btn-secondary text-sm px-3 py-2">Logout</button><div class="relative"><input type="text" placeholder="Search..." class="modern-input pl-10 pr-4 py-2 text-sm"><i class="fas fa-search absolute left-3 top-3 text-gray-400 text-sm"></i></div><button onclick="showCampaignModal()" class="btn-primary px-4 py-2 text-sm flex items-center"><i class="fas fa-plus mr-2"></i>New</button></div></div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                        <div class="modern-card p-4"><div class="flex items-center justify-between"><div><p class="text-sm text-gray-500">Active</p><p class="text-2xl font-bold text-gray-900">3</p></div><div class="w-12 h-12 rounded-lg bg-green-50 flex items-center justify-center"><i class="fas fa-play text-green-600 text-xl"></i></div></div></div>
+                        <div class="modern-card p-4"><div class="flex items-center justify-between"><div><p class="text-sm text-gray-500">Leads</p><p class="text-2xl font-bold text-gray-900">1,842</p></div><div class="w-12 h-12 rounded-lg bg-primary-50 flex items-center justify-center"><i class="fas fa-users text-primary-600 text-xl"></i></div></div></div>
+                        <div class="modern-card p-4"><div class="flex items-center justify-between"><div><p class="text-sm text-gray-500">Revenue</p><p class="text-2xl font-bold text-gray-900">₹4.2L</p></div><div class="w-12 h-12 rounded-lg bg-purple-50 flex items-center justify-center"><i class="fas fa-rupee-sign text-purple-600 text-xl"></i></div></div></div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="modern-card p-5"><div class="flex items-start justify-between mb-4"><div><span class="badge-success mb-2">Active</span><h3 class="font-semibold text-gray-900 text-lg">Q4 SaaS Sales</h3><p class="text-sm text-gray-500">Enterprise SaaS</p></div></div><div class="grid grid-cols-3 gap-2 mb-4"><div class="text-center p-2 bg-gray-50 rounded"><div class="font-bold text-gray-900">248</div><div class="text-xs text-gray-500">Leads</div></div><div class="text-center p-2 bg-gray-50 rounded"><div class="font-bold text-gray-900">127</div><div class="text-xs text-gray-500">Calls</div></div><div class="text-center p-2 bg-gray-50 rounded"><div class="font-bold text-gray-900">₹85K</div><div class="text-xs text-gray-500">Revenue</div></div></div><button class="btn-secondary w-full text-sm">View</button></div>
+                        <div class="modern-card p-5"><div class="flex items-start justify-between mb-4"><div><span class="badge-success mb-2">Active</span><h3 class="font-semibold text-gray-900 text-lg">Enterprise Upsell</h3><p class="text-sm text-gray-500">Existing customers</p></div></div><div class="grid grid-cols-3 gap-2 mb-4"><div class="text-center p-2 bg-gray-50 rounded"><div class="font-bold text-gray-900">156</div><div class="text-xs text-gray-500">Leads</div></div><div class="text-center p-2 bg-gray-50 rounded"><div class="font-bold text-gray-900">89</div><div class="text-xs text-gray-500">Calls</div></div><div class="text-center p-2 bg-gray-50 rounded"><div class="font-bold text-gray-900">₹1.2L</div><div class="text-xs text-gray-500">Revenue</div></div></div><button class="btn-secondary w-full text-sm">View</button></div>
+                    </div>
+                </div>
+
+                <!-- LIVE CALLS PAGE (brief) -->
+                <div id="live-calls-page" class="hidden-page page-transition">
+                    <div class="flex justify-between mb-6"><div><h1 class="text-2xl font-bold text-gray-900">Live Calls</h1><p class="text-gray-500">Monitor ongoing calls</p></div><div class="flex"><input type="text" placeholder="Search..." class="modern-input pl-10 pr-4 py-2 text-sm mr-2"><button class="btn-primary px-4 py-2 text-sm">Filter</button></div></div>
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                        <div class="modern-card p-4"><div class="flex justify-between"><div><p class="text-sm text-gray-500">Live</p><p class="text-2xl font-bold text-gray-900">3</p></div><div class="w-12 h-12 rounded-lg bg-green-50"><i class="fas fa-phone-alt text-green-600 p-3 text-xl"></i></div></div></div>
+                        <div class="modern-card p-4"><div class="flex justify-between"><div><p class="text-sm text-gray-500">Duration</p><p class="text-2xl font-bold text-gray-900">4.2m</p></div><div class="w-12 h-12 rounded-lg bg-primary-50"><i class="fas fa-clock text-primary-600 p-3 text-xl"></i></div></div></div>
+                        <div class="modern-card p-4"><div class="flex justify-between"><div><p class="text-sm text-gray-500">Today</p><p class="text-2xl font-bold text-gray-900">42</p></div><div class="w-12 h-12 rounded-lg bg-purple-50"><i class="fas fa-calendar text-purple-600 p-3 text-xl"></i></div></div></div>
+                        <div class="modern-card p-4"><div class="flex justify-between"><div><p class="text-sm text-gray-500">Success</p><p class="text-2xl font-bold text-gray-900">85%</p></div><div class="w-12 h-12 rounded-lg bg-blue-50"><i class="fas fa-chart-line text-blue-600 p-3 text-xl"></i></div></div></div>
+                    </div>
+                    <div class="modern-card p-6"><h3 class="font-semibold text-gray-900 mb-4">Active Calls</h3><div class="space-y-4"><div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg"><div class="flex items-center"><div class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center mr-3"><span class="text-green-700 font-bold">AP</span></div><div><div class="font-medium">Amit Patel</div><div class="text-sm text-gray-500">TechCorp · 04:32</div></div></div><div><span class="badge-success mr-2">Active</span><button class="btn-secondary text-xs px-3 py-1">Listen</button></div></div><div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg"><div class="flex items-center"><div class="w-10 h-10 rounded-full bg-yellow-100 flex items-center justify-center mr-3"><span class="text-yellow-700 font-bold">SM</span></div><div><div class="font-medium">Sneha Mehta</div><div class="text-sm text-gray-500">FinTech · 02:15</div></div></div><div><span class="badge-warning mr-2">Hold</span><button class="btn-secondary text-xs px-3 py-1">Listen</button></div></div></div></div>
+                </div>
+
+                <!-- ANALYTICS PAGE (brief) -->
+                <div id="analytics-page" class="hidden-page page-transition">
+                    <div class="flex justify-between mb-6"><div><h1 class="text-2xl font-bold text-gray-900">Analytics</h1><p class="text-gray-500">Performance insights</p></div><select class="modern-input w-40 text-sm"><option>Last 7 days</option><option>Last 30 days</option></select></div>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                        <div class="modern-card p-4"><p class="text-sm text-gray-500">Calls</p><p class="text-xl font-bold text-gray-900">1,248</p><span class="text-xs text-green-600">↑12%</span></div>
+                        <div class="modern-card p-4"><p class="text-sm text-gray-500">Revenue</p><p class="text-xl font-bold text-gray-900">₹4.8L</p><span class="text-xs text-green-600">↑24%</span></div>
+                        <div class="modern-card p-4"><p class="text-sm text-gray-500">Success</p><p class="text-xl font-bold text-gray-900">85%</p><span class="text-xs text-green-600">↑8%</span></div>
+                        <div class="modern-card p-4"><p class="text-sm text-gray-500">Duration</p><p class="text-xl font-bold text-gray-900">4.2m</p><span class="text-xs text-red-600">↓3%</span></div>
+                    </div>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6"><div class="modern-card p-6"><h3 class="font-semibold text-gray-900 mb-4">Calls Trend</h3><div class="chart-container"><canvas id="callsChart"></canvas></div></div><div class="modern-card p-6"><h3 class="font-semibold text-gray-900 mb-4">Revenue</h3><div class="chart-container"><canvas id="revenueChart"></canvas></div></div></div>
+                </div>
+
+                <!-- PAYMENTS PAGE (brief) -->
+                <div id="payments-page" class="hidden-page page-transition">
+                    <div class="flex justify-between mb-6"><div><h1 class="text-2xl font-bold text-gray-900">Payments</h1><p class="text-gray-500">Billing & invoices</p></div><button class="btn-primary px-4 py-2 text-sm">Generate Invoice</button></div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                        <div class="modern-card p-4"><p class="text-sm text-gray-500">Balance</p><p class="text-2xl font-bold text-gray-900">₹12,500</p></div>
+                        <div class="modern-card p-4"><p class="text-sm text-gray-500">This Month</p><p class="text-2xl font-bold text-gray-900">₹8,500</p></div>
+                        <div class="modern-card p-4"><p class="text-sm text-gray-500">Due Date</p><p class="text-2xl font-bold text-gray-900">15 Dec</p></div>
+                    </div>
+                    <div class="modern-card p-6"><h3 class="font-semibold text-gray-900 mb-4">Recent Invoices</h3><table class="modern-table"><thead><tr><th>Invoice</th><th>Date</th><th>Amount</th><th>Status</th></tr></thead><tbody><tr><td>INV-0011</td><td>30 Nov</td><td>₹2,945</td><td><span class="badge-warning">Pending</span></td></tr><tr><td>INV-0010</td><td>31 Oct</td><td>₹2,720</td><td><span class="badge-success">Paid</span></td></tr></tbody></table></div>
+                </div>
+
+                <!-- SETTINGS PAGE (brief) -->
+                <div id="settings-page" class="hidden-page page-transition">
+                    <div class="flex justify-between mb-6"><div><h1 class="text-2xl font-bold text-gray-900">Settings</h1><p class="text-gray-500">Manage preferences</p></div></div>
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="lg:col-span-2 space-y-6">
+                            <div class="modern-card p-6"><h3 class="font-semibold text-gray-900 mb-4">Account</h3><div class="grid grid-cols-2 gap-4"><div><label class="block text-sm text-gray-600 mb-1">Name</label><input type="text" value="Rajesh Kumar" class="modern-input"></div><div><label class="block text-sm text-gray-600 mb-1">Email</label><input type="email" value="admin@example.com" class="modern-input"></div></div><button class="btn-primary mt-4">Save</button></div>
+                            <div class="modern-card p-6"><h3 class="font-semibold text-gray-900 mb-4">Integrations</h3><div class="space-y-3"><div class="flex items-center justify-between p-3 bg-gray-50 rounded"><div class="flex items-center"><i class="fab fa-salesforce text-primary-600 mr-3 text-xl"></i><span class="font-medium">Salesforce</span></div><span class="badge-success">Connected</span></div><div class="flex items-center justify-between p-3 bg-gray-50 rounded"><div class="flex items-center"><i class="fab fa-whatsapp text-green-600 mr-3 text-xl"></i><span class="font-medium">WhatsApp</span></div><span class="badge-success">Connected</span></div></div></div>
+                        </div>
+                        <div class="modern-card p-6"><h3 class="font-semibold text-gray-900 mb-4">Profile</h3><div class="text-center"><div class="profile-logo mx-auto mb-4" style="width:80px; height:80px; font-size:32px;">RK</div><button class="btn-secondary w-full">Upload Photo</button></div></div>
+                    </div>
+                </div>
+
+                <!-- Placeholders -->
+                <div id="import-leads-page" class="hidden-page"></div>
+                <div id="templates-page" class="hidden-page"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Campaign Modal -->
+    <div id="campaignModal" class="fixed inset-0 bg-black/20 flex items-center justify-center z-50 hidden">
+        <div class="modern-card max-w-lg w-full mx-4 p-6">
+            <div class="flex justify-between items-center mb-4"><h2 class="text-xl font-bold text-gray-900">New Campaign</h2><button onclick="hideCampaignModal()" class="text-gray-400 hover:text-gray-600"><i class="fas fa-times"></i></button></div>
+            <form id="campaignForm"><div class="mb-4"><label class="block text-sm font-medium text-gray-700 mb-1">Name</label><input type="text" class="modern-input" placeholder="e.g., Q4 Campaign" required></div><div class="mb-4"><label class="block text-sm font-medium text-gray-700 mb-1">Type</label><select class="modern-input"><option>Cold Calling</option><option>Follow-up</option></select></div><div class="flex justify-end space-x-3"><button type="button" onclick="hideCampaignModal()" class="btn-secondary">Cancel</button><button type="submit" class="btn-primary">Create</button></div></form>
+        </div>
+    </div>
+
+    <script>
+        // DOM elements
+        const loginPage = document.getElementById('login-page');
+        const mainApp = document.getElementById('main-app');
+        const pages = {
+            'dashboard': document.getElementById('dashboard-page'),
+            'campaigns': document.getElementById('campaigns-page'),
+            'live-calls': document.getElementById('live-calls-page'),
+            'analytics': document.getElementById('analytics-page'),
+            'payments': document.getElementById('payments-page'),
+            'settings': document.getElementById('settings-page'),
+            'import-leads': document.getElementById('import-leads-page'),
+            'templates': document.getElementById('templates-page')
+        };
+        const modal = document.getElementById('campaignModal');
+
+        // Initialize charts
+        function initCharts() {
+            const callsCtx = document.getElementById('callsChart')?.getContext('2d');
+            if (callsCtx) new Chart(callsCtx, { type: 'line', data: { labels: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'], datasets: [{ label: 'Calls', data: [65,78,92,89,76,85,94], borderColor: '#3b82f6', backgroundColor: 'rgba(59,130,246,0.1)' }] }, options: { responsive: true, maintainAspectRatio: false } });
+            const revCtx = document.getElementById('revenueChart')?.getContext('2d');
+            if (revCtx) new Chart(revCtx, { type: 'bar', data: { labels: ['Oct','Nov','Dec','Jan','Feb','Mar'], datasets: [{ label: 'Revenue (₹L)', data: [3.2,4.8,5.2,4.6,6.1,7.3], backgroundColor: '#3b82f6' }] }, options: { responsive: true, maintainAspectRatio: false } });
+        }
+
+        // Navigation
+        function showPage(pageName) {
+            Object.values(pages).forEach(p => { if(p) { p.classList.add('hidden-page'); p.classList.remove('active-page'); } });
+            if (pages[pageName]) { pages[pageName].classList.remove('hidden-page'); pages[pageName].classList.add('active-page'); }
+            document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+            const activeLink = document.querySelector(`a[onclick="showPage('${pageName}')"]`);
+            if (activeLink) activeLink.classList.add('active');
+            if (pageName === 'analytics') setTimeout(initCharts, 100);
+        }
+
+        // Login
+        document.getElementById('loginForm')?.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email').value, pass = document.getElementById('password').value;
+            if (email === 'admin@example.com' && pass === 'password123') { login(); } else { alert('Invalid credentials'); }
+        });
+
+        function login() { loginPage.style.display = 'none'; mainApp.classList.remove('hidden'); showPage('campaigns'); setTimeout(initCharts, 100); }
+        function logout() { mainApp.classList.add('hidden'); loginPage.style.display = 'flex'; document.getElementById('loginForm')?.reset(); }
+        function toggleUserMenu() { document.getElementById('userMenu')?.classList.toggle('hidden'); }
+        function showCampaignModal() { modal.classList.remove('hidden'); modal.style.display = 'flex'; }
+        function hideCampaignModal() { modal.classList.add('hidden'); setTimeout(() => modal.style.display = 'none', 300); }
+        function refreshAIStatus() { alert('AI status refreshed'); }
+
+        // Close modal on outside click
+        modal?.addEventListener('click', (e) => { if (e.target === modal) hideCampaignModal(); });
+        document.getElementById('campaignForm')?.addEventListener('submit', (e) => { e.preventDefault(); hideCampaignModal(); alert('Campaign created!'); });
+
+        // Close user menu on outside click
+        document.addEventListener('click', (e) => {
+            const menu = document.getElementById('userMenu');
+            const btn = document.querySelector('.profile-logo')?.closest('div');
+            if (menu && !menu.contains(e.target) && !btn?.contains(e.target)) menu.classList.add('hidden');
+        });
+    </script>
+</body>
+</html>
